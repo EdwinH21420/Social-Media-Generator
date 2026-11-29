@@ -68,7 +68,10 @@ export async function initStore() {
 }
 
 // Call after any change to store.db
+let changeCount = 0; // bumps on every save, so a push knows if more changes arrived while it ran
+
 export function save() {
+  changeCount++;
   store.db.updatedAt = Date.now();
   idbSet('db', store.db).catch((e) => console.error(e));
   meta.dirty = true; saveMeta();
@@ -81,11 +84,12 @@ const pushSoon = debounce(() => push(), 1500);
 let pushing = null;
 export async function push() {
   if (!store.gh) return;
-  if (pushing) { await pushing; if (!meta.dirty) return; }
+  while (pushing) { await pushing; if (!meta.dirty) return; }
   pushing = (async () => {
     try {
       setStatus('saving', 'Saving to GitHub…');
       await uploadPendingAssets();
+      const startedAt = changeCount;
       const text = JSON.stringify(store.db, null, 1);
       try {
         meta.sha = await store.gh.put(DB_PATH, text, meta.sha, `Update plan ${new Date().toLocaleString('en-GB')}`);
@@ -95,7 +99,8 @@ export async function push() {
         await resolveConflict();
         return;
       }
-      meta.dirty = false; saveMeta();
+      meta.dirty = changeCount !== startedAt; saveMeta();
+      if (meta.dirty) { pushSoon(); return; } // more edits came in while saving
       setStatus('saved', 'Saved to GitHub');
     } catch (e) {
       console.error(e);

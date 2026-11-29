@@ -1,10 +1,11 @@
 import { store, save, addImage } from '../store.js';
 import { GROUPS } from '../defaults.js';
 import { FORMATS } from '../templates.js';
+import { SCHEMES } from '../templates-more.js';
 import { h, esc, $, $$, ICON, modal, confirmBox, toast, pickFile, promptBox, uid, today } from '../util.js';
 import { allTemplates, templateCard, thumbCanvas, docFromTemplate, typeOptions } from './shared.js';
 
-const st = { group: 'all', fmt: 'all', q: '' };
+const st = { group: 'all', fmt: 'all', q: '', scheme: 'all' };
 
 export function render(main) {
   const page = h(`<div class="page">
@@ -13,6 +14,7 @@ export function render(main) {
     <div class="row" style="margin-bottom:18px">
       <div class="seg" data-g></div><span class="spacer"></span>
       <input type="search" placeholder="Search templates" data-q style="width:200px" value="${esc(st.q)}">
+      <select data-s style="width:auto" aria-label="Colour scheme"><option value="all">All colour schemes</option>${Object.entries(SCHEMES).map(([k, n]) => `<option value="${k}" ${st.scheme === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
       <select data-f style="width:auto"><option value="all">All sizes</option>${Object.values(FORMATS).map((f) => `<option value="${f.id}" ${st.fmt === f.id ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select>
     </div>
     <p class="muted small" data-desc></p>
@@ -23,10 +25,11 @@ export function render(main) {
 
   const draw = () => {
     $$('[data-g] button', page).forEach((b) => b.classList.toggle('on', b.dataset.k === st.group));
-    $('[data-desc]', page).textContent = GROUPS[st.group]?.desc || (st.group === 'mine' ? 'Templates you have saved or uploaded.' : `${allTemplates().length} templates. Carousels show how many slides they have.`);
+    $('[data-desc]', page).textContent = GROUPS[st.group]?.desc || (st.group === 'mine' ? 'Templates you have saved or uploaded.' : `${allTemplates().length} templates in ${Object.keys(SCHEMES).length} colour schemes. Carousels show how many slides they have.`);
     let items = allTemplates();
     if (st.group === 'mine') items = store.db.templates; else if (st.group !== 'all') items = items.filter((t) => t.group === st.group);
     if (st.fmt !== 'all') items = items.filter((t) => t.format.id === st.fmt);
+    if (st.scheme !== 'all') items = items.filter((t) => t.theme === st.scheme);
     if (st.q) items = items.filter((t) => t.name.toLowerCase().includes(st.q.toLowerCase()));
     const list = $('[data-list]', page); list.innerHTML = '';
     if (!items.length) list.append(h(`<div class="empty" style="grid-column:1/-1">${st.group === 'mine' ? 'You have no templates of your own yet.<br>Use <b>Upload my own template</b>, or open any design and choose <b>Save as my template</b>.' : 'No templates match.'}</div>`));
@@ -35,6 +38,7 @@ export function render(main) {
   $('[data-g]', page).onclick = (e) => { const b = e.target.closest('button'); if (b) { st.group = b.dataset.k; draw(); } };
   $('[data-f]', page).onchange = (e) => { st.fmt = e.target.value; draw(); };
   $('[data-q]', page).oninput = (e) => { st.q = e.target.value; draw(); };
+  $('[data-s]', page).onchange = (e) => { st.scheme = e.target.value; draw(); };
   $('[data-blank]', page).onclick = () => newBlank();
   $('[data-up]', page).onclick = () => uploadTemplate();
   draw();

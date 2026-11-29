@@ -44,7 +44,7 @@ async function route() {
 
 function renderNav() {
   $('#nav').innerHTML = Object.entries(ROUTES).filter(([, r]) => !r.hidden)
-    .map(([k, r]) => `<a href="#/${k}" data-r="${k}">${ICON[r.icon]}<span>${esc(r.label)}</span></a>`).join('');
+    .map(([k, r]) => `<a href="#/${k}" data-r="${k}" title="${esc(r.label)}" aria-label="${esc(r.label)}">${ICON[r.icon]}<span>${esc(r.label)}</span></a>`).join('');
 }
 
 function renderSync() {

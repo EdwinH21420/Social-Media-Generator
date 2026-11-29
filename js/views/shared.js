@@ -2,6 +2,7 @@
 import { store, save, postType, newPost, findPost } from '../store.js';
 import { GROUPS } from '../defaults.js';
 import { BUILTIN_TEMPLATES, FORMATS, blankDoc } from '../templates.js';
+import { SCHEMES } from '../templates-more.js';
 import { drawThumb, exportSlide, resolveTokens } from '../render.js';
 import { h, esc, $, $$, modal, confirmBox, toast, ICON, PLATFORMS, platformBadges, fmtDate, clone, uid, copyText, downloadBlob, makeZip, slug, today } from '../util.js';
 
@@ -66,10 +67,12 @@ export function pickTemplate({ typeId = null, title = 'Choose a template' } = {}
     let chosen = null;
     let group = 'suggested';
     let fmt = 'all';
+    let scheme = 'all';
     const t = postType(typeId);
     const body = h(`<div>
       <div class="row" style="margin-bottom:14px">
         <div class="seg" data-g></div><span class="spacer"></span>
+        <select data-sc style="width:auto" aria-label="Colour scheme"><option value="all">All colour schemes</option>${Object.entries(SCHEMES).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select>
         <select data-f style="width:auto"><option value="all">All sizes</option>${Object.values(FORMATS).map((f) => `<option value="${f.id}">${esc(f.name)}</option>`).join('')}</select>
       </div><div class="tgrid" data-list></div></div>`);
     const groups = [['suggested', t ? `Suggested for ${t.name}` : 'Suggested'], ['all', 'All'], ...Object.entries(GROUPS).map(([k, g]) => [k, g.name]), ['mine', 'My templates'], ['new', 'Blank canvas']];
@@ -95,11 +98,13 @@ export function pickTemplate({ typeId = null, title = 'Choose a template' } = {}
       } else if (group === 'mine') items = store.db.templates;
       else if (group !== 'all') items = items.filter((x) => x.group === group);
       if (fmt !== 'all') items = items.filter((x) => x.format.id === fmt);
+      if (scheme !== 'all') items = items.filter((x) => x.theme === scheme);
       if (!items.length) { list.append(h(`<div class="empty" style="grid-column:1/-1">${group === 'mine' ? 'No templates of your own yet. Open any design and choose Save as my template, or upload one on the Templates page.' : 'Nothing here for this size.'}</div>`)); return; }
       items.forEach((tp) => list.append(templateCard(tp, () => { chosen = tp; m.close(); })));
     };
     seg.onclick = (e) => { const b = e.target.closest('button'); if (b) { group = b.dataset.k; draw(); } };
     $('[data-f]', body).onchange = (e) => { fmt = e.target.value; draw(); };
+    $('[data-sc]', body).onchange = (e) => { scheme = e.target.value; draw(); };
     const m = modal({ title, body, wide: true, onClose: () => resolve(chosen) });
     draw();
   });
@@ -108,7 +113,7 @@ export function pickTemplate({ typeId = null, title = 'Choose a template' } = {}
 export function templateCard(tp, onClick) {
   const g = GROUPS[tp.group];
   const c = h(`<button class="tcard"><div class="pv">${tp.slides.length > 1 ? `<span class="multi">${tp.slides.length} slides</span>` : ''}</div>
-    <div class="meta"><b>${esc(tp.name)}</b><div class="row" style="gap:6px"><span class="tag" style="--tc:${g?.color || '#8FB0BF'}">${esc(g?.name || 'Mine')}</span><span class="small muted">${esc(FORMATS[tp.format.id]?.name || '')}</span></div></div></button>`);
+    <div class="meta"><b>${esc(tp.name)}</b><div class="row" style="gap:6px"><span class="tag" style="--tc:${g?.color || '#8FB0BF'}">${esc(g?.name || 'Mine')}</span><span class="small muted">${esc(FORMATS[tp.format.id]?.name || '')}${SCHEMES[tp.theme] ? ' · ' + esc(SCHEMES[tp.theme]) : ''}</span></div></div></button>`);
   const f = tp.format;
   const w = f.w >= f.h ? 190 : (190 * f.w) / f.h;
   $('.pv', c).prepend(thumbCanvas(tp, Math.round(w)));

@@ -264,7 +264,7 @@ label.check { display: inline-flex; align-items: center; gap: 8px; cursor: point
 .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
 .steps li { counter-increment: s; position: relative; padding: 0 0 16px 44px; }
 .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--grad); color: #0B2530; font-weight: 800; display: flex; align-items: center; justify-content: center; }
-.steps li b { display: block; margin-bottom: 2px; }
+.steps li > b:first-child { display: block; margin-bottom: 2px; }
 code { background: var(--bg); border: 1px solid var(--line); padding: 1px 6px; border-radius: 6px; font-size: 13px; }
 .note { background: var(--raise); border: 1px solid var(--line); border-left: 4px solid var(--mist); padding: 12px 14px; border-radius: 10px; }
 .note.warn { border-left-color: var(--warn); }
@@ -281,3 +281,30 @@ body.editing #main { overflow: hidden; height: 100vh; }
 .chipost .pdots i { width: 6px; height: 6px; border-radius: 50%; display: block; }
 .pcard canvas { width: 100% !important; height: auto; }
 a.btn { text-decoration: none; }
+
+/* narrower windows (e.g. the browser pane) */
+@media (max-width: 1100px) {
+  #app { grid-template-columns: 64px 1fr; }
+  #side { padding: 14px 8px; }
+  .brand span, #nav a span { display: none; }
+  .brand { justify-content: center; padding: 4px 0 10px; }
+  #nav a { justify-content: center; padding: 11px 0; }
+  .sync { padding: 10px 0; justify-content: center; }
+  .sync > span:not(.dot) { display: none; }
+  .page { padding: 22px 20px 50px; }
+  .grid3 { grid-template-columns: 1fr; }
+  .week { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .editor { grid-template-columns: 210px minmax(0, 1fr) 236px; }
+  .ed-top { flex-wrap: wrap; }
+  .ed-top .small.muted { display: none; }
+  .grid2 { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .addgrid { grid-template-columns: 1fr; }
+  .icongrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pgrid { grid-template-columns: 1fr; }
+  .pgrid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cell { min-height: 96px; }
+  .chipost .pdots { display: none; }
+}

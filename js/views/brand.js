@@ -61,5 +61,5 @@ export function render(main) {
   logos();
   $('[data-ul]', page).onclick = async () => { const f = await pickFile('image/png,image/svg+xml,image/webp,image/jpeg'); if (f) { await addImage(f, 'logo'); logos(); toast('Logo added. Find it in the editor under Brand.'); } };
 
-  $('[data-save]', page).onclick = () => { store.db.brand = draft; save(); toast('Brand kit saved'); };
+  $('[data-save]', page).onclick = () => { store.db.brand = JSON.parse(JSON.stringify(draft)); save(); toast('Brand kit saved'); };
 }
